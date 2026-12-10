@@ -154,7 +154,8 @@ function PreSetup (){
     detect_network_devices
 
     echo "Setup cranix-intern network"
-    if [ ${CRANIX_SERVER} != ${CRANIX_NET_GATEWAY} ]; then
+    INTERNAL_GATEWAY="ipv4.never-default yes"
+    if [ ${CRANIX_ISGATE^^} != "YES" ]; then
 	    INTERNAL_GATEWAY="ipv4.gateway ${CRANIX_NET_GATEWAY}"
     fi
     LINKTYPE="ethernet"
