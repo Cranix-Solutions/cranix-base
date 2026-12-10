@@ -38,8 +38,23 @@ install:
 	mv $(SHARE)/setup/gpg-pubkey-*.asc.key $(DESTDIR)/usr/lib/rpm/gnupg/keys/
 	find $(SHARE)/plugins/ $(SHARE)/tools/ -type f -exec chmod 755 {} \;	
 
-dist: 
+# Full, interactive build: create the tarball and check it into OBS.
+# Call it as "make dist OSC_CHECKIN=no" to only build the tarball,
+# without the xterm / osc vc / osc ci steps (used by build-checkin.sh).
+dist: dist-tarball
+ifneq ($(OSC_CHECKIN),no)
 	xterm -e git log --raw  &
+	if [ -d $(REPO)/$(PACKAGE) ] ; then \
+	   cd $(REPO)/$(PACKAGE); osc up; cd $(HERE);\
+	   mv $(PACKAGE).tar.bz2 $(REPO)/$(PACKAGE); \
+	   cd $(REPO)/$(PACKAGE); \
+	   osc vc; \
+	   osc ci -m "New Build Version"; \
+	fi
+endif
+
+# Build only the source tarball, without any interactive OBS check-in.
+dist-tarball:
 	rm -rf tools/__pycache__
 	if [ -e $(PACKAGE) ] ;  then rm -rf $(PACKAGE) ; fi   
 	mkdir $(PACKAGE)
@@ -50,12 +65,5 @@ dist:
 	tar jcpf $(PACKAGE).tar.bz2 -T files;
 	rm files
 	rm -rf $(PACKAGE)
-	if [ -d $(REPO)/$(PACKAGE) ] ; then \
-	   cd $(REPO)/$(PACKAGE); osc up; cd $(HERE);\
-	   mv $(PACKAGE).tar.bz2 $(REPO)/$(PACKAGE); \
-	   cd $(REPO)/$(PACKAGE); \
-	   osc vc; \
-	   osc ci -m "New Build Version"; \
-	fi
 
 
