@@ -67,6 +67,7 @@ function usage (){
 	echo "                --postsetup         Make additional setups."
 	echo "                --cephalixpwf       Path to the file containing the password for the CEPHALIX user."
 	echo "                --verbose           Verbose"
+	echo "                --noreboot          Do not reboot after installation is ready."
 	echo "Ex.: ./cranix-setup.sh --passwdf=/tmp/crx_passwd --all"
 	exit $1
 }
@@ -192,7 +193,8 @@ function PreSetup (){
     nmcli connection up "cranix-extern"
     nmcli general hostname admin.${CRANIX_DOMAIN}
 
-    ln -fs /usr/etc/services /etc/services
+    ln -fs /usr/etc/services  /etc/services
+    ln -fs /usr/etc/protocols /etc/protocols
     echo "# CRANIX SPECIFIC ENTRIES
 ${CRANIX_SERVER} admin.${CRANIX_DOMAIN} admin
 ${CRANIX_FILESERVER} fileserver.${CRANIX_DOMAIN} fileserver
@@ -792,6 +794,9 @@ while [ "$1" != "" ]; do
 	--verbose )
                                 verbose="yes"
         ;;
+	--noreboot )
+                                noreboot="yes"
+        ;;
 	\?)
                 echo "UNKNOWN argument \"-$OPTARG\"." >&2
                 usage 1
@@ -839,6 +844,9 @@ fi
 
 chmod 600 $logfile
 rm -f /root/Desktop/CRANIX-Setup.desktop
-reboot
+
+if [ -z "$noreboot" ];  then
+	reboot
+fi
 
 exit 0
