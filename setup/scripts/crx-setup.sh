@@ -203,7 +203,7 @@ ${CRANIX_MAILSERVER} mailserver.${CRANIX_DOMAIN} mailserver
 ${CRANIX_PROXY} proxy.${CRANIX_DOMAIN} proxy
 ${CRANIX_SERVER_EXT_IP} extip
 185.163.116.226 repo.cephalix.eu
-    " >> /etc/hosts
+" >> /etc/hosts
     log "End PreSetup"
 }
 

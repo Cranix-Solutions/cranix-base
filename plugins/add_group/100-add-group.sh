@@ -78,6 +78,10 @@ echo "mail:        $mail"
 #exit
 
 params=''
+
+if [ -z "$description" ]; then
+    description="${name}"
+fi
 if [ "$mail" ]; then
     params="--mail-address=\"$mail\""
 fi
