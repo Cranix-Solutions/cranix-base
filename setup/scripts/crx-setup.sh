@@ -389,7 +389,7 @@ function SetupFileserver () {
 function SetupInternetFilter (){
     if [ ${CRANIX_INTERNET_FILTER} = "proxy" ]; then
         log "Start SetupProxy"
-	zypper -n install cranix-proxy
+	DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cranix-proxy
         sed "s/#DOMAIN#/${CRANIX_DOMAIN}/g" /srv/www/admin/proxy.pac.in > /srv/www/admin/proxy.pac
         ln  /srv/www/admin/proxy.pac /srv/www/admin/wpad.dat
         cp /etc/squid/squid.conf.in      /etc/squid/squid.conf
@@ -398,7 +398,7 @@ function SetupInternetFilter (){
         log "End SetupProxy"
     else
 	log "Start SetupUnbound"
-	zypper -n install cranix-unbound
+	DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cranix-unbound
 	/usr/share/cranix/tools/unbound/setup.sh
 	log "End SetupUnbound"
     fi
@@ -519,11 +519,11 @@ function SetupApi (){
     log "Start SetupApi"
     log "Install the right Api package"
     if [ ${CRANIX_TYPE,,} == "cephalix" ]; then
-	    zypper -n install cephalix-java cephalix-base
+	    DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cephalix-java cephalix-base
 	    JAVA_LIB="/opt/cranix-java/lib/cephalix.jar"
 	    JAVA_APPLICATION="de.cranix.api.CephalixxApplication"
     else
-	    zypper -n install cranix-java
+	    DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cranix-java
 	    JAVA_LIB="/opt/cranix-java/lib/cranix.jar"
 	    JAVA_APPLICATION="de.cranix.api.CranixApplication"
     fi
@@ -589,8 +589,8 @@ chmod 600 /root/.my.cnf
 	*)
             mariadb -f CRX < /opt/cranix-java/data/school-inserts.sql
     esac
+    sleep 10
     /usr/bin/systemctl enable --now cranix-api-provider
-    sleep 3
 
     ########################################################################
     if [ ! -e /etc/ssl/servercerts/cacert.pem ]; then
@@ -606,7 +606,7 @@ chmod 600 /root/.my.cnf
 
 function SetupDHCP (){
     log "Start SetupDHCP"
-    zypper -n install kea kea-hooks
+     DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install kea kea-hooks
     /usr/share/cranix/setup/scripts/setup-kea.py
     log "End SetupDHCP"
 }
@@ -716,8 +716,8 @@ unset _bred _sgr0
 
     ########################################################################
     log "Install some additional packages"
-    zypper -n install cranix-web
-    zypper -n install cranix-clone
+    DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cranix-web
+    DISABLE_SNAPPER_ZYPP_PLUGIN=1 zypper -n install cranix-clone
 
 
     ########################################################################
