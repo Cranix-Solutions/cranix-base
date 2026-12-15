@@ -1,1 +1,0 @@
-keadhcp ALL=(root) NOPASSWD: /usr/share/cranix/tools/create-room-classess.py
