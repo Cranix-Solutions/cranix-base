@@ -727,6 +727,11 @@ unset _bred _sgr0
     /usr/bin/systemctl enable --now crx_salt_event_watcher.service
 
     ########################################################################
+    log "Adapt roles"
+    chmod 755 /opt/cranix-java/data/updates/adapt-roles.sh
+    /opt/cranix-java/data/updates/adapt-roles.sh
+
+    ########################################################################
     sed -i /repo.cephalix.eu/d /etc/hosts
 
     log "End PostSetup"
