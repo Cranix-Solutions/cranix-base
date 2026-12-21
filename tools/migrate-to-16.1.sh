@@ -2,8 +2,8 @@
 
 source /etc/sysconfig/cranix
 DATE=$( /usr/share/cranix/tools/crx_date.sh )
-NEW_VERSION="${NEW_VERSION}"
-BACKUP_DIR="${BACKUP_DIR}"
+NEW_VERSION="16.1"
+BACKUP_DIR="/var/adm/cranix/backup/befor-${NEW_VERSION}"
 echo "======================================="
 echo  "First we make backup from the database"
 mkdir -p ${BACKUP_DIR}

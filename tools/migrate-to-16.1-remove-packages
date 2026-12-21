@@ -1,3 +1,8 @@
+autoyast2
+apparmor-utils
+apparmor-utils-lang
+apparmor-parser
+apparmor-parser-lang
 patterns-office-office
 patterns-games-games
 patterns-kde-kde_games

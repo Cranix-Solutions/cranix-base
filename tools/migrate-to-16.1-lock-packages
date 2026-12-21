@@ -1,3 +1,7 @@
+apparmor-parser-lang
+apparmor-utils
+autoyast2
+autoyast2-installation
 patterns-base-apparmor
 patterns-games-games
 patterns-gnome-gnome_office
