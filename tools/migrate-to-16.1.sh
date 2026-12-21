@@ -2,15 +2,16 @@
 
 source /etc/sysconfig/cranix
 DATE=$( /usr/share/cranix/tools/crx_date.sh )
-NEW_VERSION="current"
+NEW_VERSION="${NEW_VERSION}"
+BACKUP_DIR="${BACKUP_DIR}"
 echo "======================================="
 echo  "First we make backup from the database"
-mkdir -p /var/adm/backup/BEFOR-Tumbleweed
-mysqldump --databases CRX | gzip > /var/adm/backup/BEFOR-Tumbleweed/CRX.sql.gz
-echo "SELECT 'INSERT INTO DefaultPrinter SET room_id=',room_id,',printer_id=',printer_id,';' from DefaultPrinter where room_id > 0" | mysql --skip-column-names CRX > /var/adm/backup/BEFOR-Tumbleweed/DefaultPrinter.sql
-echo "SELECT 'INSERT INTO DeviceDefaultPrinter SET device_id=',device_id,',printer_id=',printer_id,';' from DefaultPrinter where device_id > 0" | mysql --skip-column-names CRX > /var/adm/backup/BEFOR-Tumbleweed/DeviceDefaultPrinter.sql
-echo "SELECT 'INSERT INTO AvailablePrinters SET room_id=',room_id,',printer_id=',printer_id,';' from AvailablePrinters where room_id > 0" | mysql --skip-column-names CRX > /var/adm/backup/BEFOR-Tumbleweed/AvailablePrinter.sql
-echo "SELECT 'INSERT INTO DeviceAvailablePrinters SET device_id=',device_id,',printer_id=',printer_id,';' from AvailablePrinters where device_id > 0" | mysql --skip-column-names CRX > /var/adm/backup/BEFOR-Tumbleweed/DeviceAvailablePrinter.sql
+mkdir -p ${BACKUP_DIR}
+mysqldump --databases CRX | gzip > ${BACKUP_DIR}/CRX.sql.gz
+echo "SELECT 'INSERT INTO DefaultPrinter SET room_id=',room_id,',printer_id=',printer_id,';' from DefaultPrinter where room_id > 0" | mysql --skip-column-names CRX > ${BACKUP_DIR}/DefaultPrinter.sql
+echo "SELECT 'INSERT INTO DeviceDefaultPrinter SET device_id=',device_id,',printer_id=',printer_id,';' from DefaultPrinter where device_id > 0" | mysql --skip-column-names CRX > ${BACKUP_DIR}/DeviceDefaultPrinter.sql
+echo "SELECT 'INSERT INTO AvailablePrinters SET room_id=',room_id,',printer_id=',printer_id,';' from AvailablePrinters where room_id > 0" | mysql --skip-column-names CRX > ${BACKUP_DIR}/AvailablePrinter.sql
+echo "SELECT 'INSERT INTO DeviceAvailablePrinters SET device_id=',device_id,',printer_id=',printer_id,';' from AvailablePrinters where device_id > 0" | mysql --skip-column-names CRX > ${BACKUP_DIR}/DeviceAvailablePrinter.sql
 
 echo "======================================="
 echo "Fix some old misstakes:"
@@ -18,7 +19,7 @@ sed -i s/php5/php7/g /etc/sysconfig/apache2
 [ -e /usr/lib64/apache2/mod_php7.so ] && /usr/sbin/a2enmod php7
 echo "======================================="
 echo "Remove not used packages"
-for i in  $( cat /usr/share/cranix/tools/migrate-to-tumbleweed-remove-packages )
+for i in  $( cat /usr/share/cranix/tools/migrate-to-${NEW_VERSION}-remove-packages )
 do
 	rpm -e --nodeps $i
 	echo "  $i"
@@ -61,11 +62,14 @@ gpgcheck=0
 keeppackages=0
 " > /etc/zypp/repos.d/CRANIX.repo
 
+zypper ar https://download.opensuse.org/distribution/leap/${NEW_VERSION}/repo/oss/ openLeap-oss
+zypper ar https://download.opensuse.org/distribution/leap/${NEW_VERSION}/repo/non-oss/ openLeap-non-oss
+zypper ar http://codecs.opensuse.org/openh264/openSUSE_Leap_16 openh264
 zypper refresh
 
 echo "======================================="
 echo "Awoid installing some senceless packages"
-for i in  $( cat /usr/share/cranix/tools/migrate-to-tumbleweed-lock-packages )
+for i in  $( cat /usr/share/cranix/tools/migrate-to-${NEW_VERSION}-lock-packages )
 do
 	zypper addlock $i
 done
@@ -96,10 +100,10 @@ if [ "$( rpm -q --qf %{VERSION} cranix-base )" != "15.6" ]; then
 	echo "DROP TABLE AvailablePrinters" | /usr/bin/mariadb CRX
 	java -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant -cp ${JAVA_LIB} ${JAVA_APPLICATION} setupDB
 	sleep 10
-	/usr/bin/mariadb CRX < /var/adm/backup/BEFOR-Tumbleweed/DefaultPrinter.sql
-	/usr/bin/mariadb CRX < /var/adm/backup/BEFOR-Tumbleweed/DeviceDefaultPrinter.sql
-	/usr/bin/mariadb CRX < /var/adm/backup/BEFOR-Tumbleweed/AvailablePrinter.sql
-	/usr/bin/mariadb CRX < /var/adm/backup/BEFOR-Tumbleweed/DeviceAvailablePrinter.sql
+	/usr/bin/mariadb CRX < ${BACKUP_DIR}/DefaultPrinter.sql
+	/usr/bin/mariadb CRX < ${BACKUP_DIR}/DeviceDefaultPrinter.sql
+	/usr/bin/mariadb CRX < ${BACKUP_DIR}/AvailablePrinter.sql
+	/usr/bin/mariadb CRX < ${BACKUP_DIR}/DeviceAvailablePrinter.sql
         /sbin/reboot
 else
         SUPPORT='{"email":"noreply@cephalix.eu","subject":"Migtration to CRANIX-'${NEW_VERSION}' failed","description":"Migtration to CRANIX-'${NEW_VERSION}' failed.","regcode":"'${CRANIX_REG_CODE}'"}'
